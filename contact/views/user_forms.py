@@ -34,7 +34,7 @@ def login_view(request):
             return redirect("contact:index")
 
         messages.error(request, "login inválido")
-        return render(request, "contact/login.html", {"form": form})
+    return render(request, "contact/login.html", {"form": form})
 
 
 def logout_view(request):
