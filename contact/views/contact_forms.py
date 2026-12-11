@@ -1,3 +1,4 @@
+from django.contrib.auth.decorators import login_required
 from django.http import HttpRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -6,14 +7,17 @@ from contact.forms import ContactForm
 from contact.models import Contact
 
 
-def create(request: HttpRequest):
+@login_required(login_url="contact:login")
+def create(request):
     form_action = reverse("contact:create")
     if request.method == "POST":
         form = ContactForm(request.POST, request.FILES)
         context = {"form": form, "form_action": form_action}
 
         if form.is_valid():
-            contact = form.save()
+            contact = form.save(commit=False)
+            contact.owner = request.user
+            contact.save()
             return redirect("contact:update", contact_id=contact.pk)
 
         return render(request, "contact/create.html", context)
@@ -22,8 +26,9 @@ def create(request: HttpRequest):
     return render(request, "contact/create.html", context)
 
 
-def update(request: HttpRequest, contact_id: int):
-    contact = get_object_or_404(Contact, pk=contact_id, show=True)
+@login_required(login_url="contact:login")
+def update(request, contact_id: int):
+    contact = get_object_or_404(Contact, pk=contact_id, show=True, owner=request.user)
     form_action = reverse("contact:update", args=(contact_id,))
 
     if request.method == "POST":
@@ -40,8 +45,9 @@ def update(request: HttpRequest, contact_id: int):
     return render(request, "contact/create.html", context)
 
 
-def delete(request: HttpRequest, contact_id: int):
-    contact = get_object_or_404(Contact, pk=contact_id, show=True)
+@login_required(login_url="contact:login")
+def delete(request, contact_id: int):
+    contact = get_object_or_404(Contact, pk=contact_id, show=True, owner=request.user)
     confirmation = request.POST.get("confirmation", "no")
     context = {"contact": contact, "confirmation": confirmation}
 

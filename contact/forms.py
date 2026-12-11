@@ -11,6 +11,7 @@ from contact.models import Contact
 class ContactForm(forms.ModelForm):
     picture = forms.ImageField(
         widget=forms.FileInput(attrs={"accept": "image/*"}),
+        required=False,
         label="Nome",
         help_text="digite seu nome aqui".capitalize(),
     )
