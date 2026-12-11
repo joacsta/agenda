@@ -1,9 +1,11 @@
+from asyncio import InvalidStateError
+
 from django.contrib import auth, messages
 from django.contrib.auth.forms import AuthenticationForm
 from django.http import HttpRequest
 from django.shortcuts import redirect, render
 
-from contact.forms import RegisterForm
+from contact.forms import RegisterForm, RegisterUpdateForm
 
 
 def register(request: HttpRequest):
@@ -40,3 +42,22 @@ def login_view(request):
 def logout_view(request):
     auth.logout(request)
     return redirect("contact:login")
+
+
+def user_update(request):
+    form = RegisterUpdateForm(instance=request.user)
+
+    if request.method == "POST":
+        form = RegisterUpdateForm(data=request.POST, instance=request.user)
+
+        if form.is_valid():
+            form.save()
+            auth.login(request, request.user)
+            messages.success(request, "atualizado com sucesso")
+            return redirect("contact:user_update")
+
+    return render(
+        request,
+        "contact/user_update.html",
+        {"form": form},
+    )
